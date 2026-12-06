@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk - UnpamMall Official Store</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23EE4D2D'/><path d='M24 26V38C24 42.4 27.6 46 32 46C36.4 46 40 42.4 40 38V26' stroke='white' stroke-width='6' stroke-linecap='round' fill='none'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+
+  <div class="login-bg-shapes">
+    <span class="shape s1"></span>
+    <span class="shape s2"></span>
+    <span class="shape s3"></span>
+  </div>
+
+  <div class="login-container-modern">
+    <div class="login-brand-panel" id="login-brand-panel">
+      <div>
+        <div class="login-logo-row">
+          <svg class="unpam-login-logo" width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="loginBagGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FACC15"/>
+      <stop offset="100%" stop-color="#FB923C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#loginBagGrad)" stroke="rgba(255,255,255,0.6)" stroke-width="2"/>
+  <path d="M22 23V18C22 12.4772 26.4772 8 32 8C37.5228 8 42 12.4772 42 18V23" stroke="#0F172A" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="14" y="21" width="36" height="33" rx="8" fill="#FFFFFF"/>
+  <path d="M25 29V38C25 41.866 28.134 45 32 45C35.866 45 39 41.866 39 38V29" stroke="#EE4D2D" stroke-width="4.8" stroke-linecap="round"/>
+  <path d="M51 11L52.5 14.5L56 16L52.5 17.5L51 21L49.5 17.5L46 16L49.5 14.5L51 11Z" fill="#FFFFFF"/>
+</svg>
+          <div>
+            <span class="badge-official-glass">OFFICIAL STORE KAMPUS</span>
+            <h1 class="brand-hero-title">UnpamMall</h1>
+          </div>
+        </div>
+        <p class="brand-hero-desc" id="hero-desc-text">
+          Belanja merchandise resmi Universitas Pamulang lebih aman, cepat, dan terpercaya dengan promo Flash Sale setiap hari.
+        </p>
+
+        <div class="security-highlights">
+          <div class="sec-item">
+            <span class="sec-icon">🛡️</span>
+            <div>
+              <strong>Autentikasi Berlapis</strong>
+              <small>Dilengkapi verifikasi akun & kode keamanan sesi</small>
+            </div>
+          </div>
+          <div class="sec-item">
+            <span class="sec-icon">💳</span>
+            <div>
+              <strong>Dompet Digital Terproteksi</strong>
+              <small>Saldo UnpamPay tersimpan aman per identitas akun</small>
+            </div>
+          </div>
+          <div class="sec-item">
+            <span class="sec-icon">⚡</span>
+            <div>
+              <strong>Gratis Ongkir & Custom Nama</strong>
+              <small>Pengiriman langsung ke area kampus & rumah</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-footer-note">
+        🔒 Koneksi Terenkripsi • Sistem Keamanan UnpamMall v10
+      </div>
+    </div>
+
+    <div class="login-form-panel">
+      <div class="role-switcher-tabs">
+        <button type="button" class="role-tab active" id="tab-customer" onclick="switchLoginMode('CUSTOMER')">
+          🛍️ Pelanggan
+        </button>
+        <button type="button" class="role-tab" id="tab-employee" onclick="switchLoginMode('EMPLOYEE')">
+          🪪 Karyawan / Staf
+        </button>
+      </div>
+
+      <div class="form-mode-header" id="form-mode-header">
+        <h2 id="form-title">Masuk sebagai Pelanggan</h2>
+        <p id="form-subtitle">Akses katalog lengkap merchandise resmi, promo kilat, dan gratis ongkir.</p>
+      </div>
+
+      <div id="login-alert" class="login-alert" style="display:none;"></div>
+
+      <form id="form-customer" onsubmit="handleSecureLogin(event, 'CUSTOMER')">
+        <div class="input-group-modern">
+          <label for="cust-email">Email / NIM / No. HP</label>
+          <div class="input-with-icon">
+            <span class="field-icon">👤</span>
+            <input type="text" id="cust-email" placeholder="Contoh: mahasiswa@unpam.ac.id atau 2210114001" required>
+          </div>
+        </div>
+
+        <div class="input-group-modern">
+          <label for="cust-pass">Kata Sandi</label>
+          <div class="input-with-icon">
+            <span class="field-icon">🔑</span>
+            <input type="password" id="cust-pass" placeholder="Minimal 6 karakter" required>
+            <button type="button" class="toggle-pass-btn" onclick="togglePassword('cust-pass', this)">👁️</button>
+          </div>
+        </div>
+
+        <div class="captcha-box">
+          <div class="captcha-question">
+            <span>🛡️ Verifikasi Keamanan:</span>
+            <strong id="captcha-text-cust">4 + 3 = ?</strong>
+            <button type="button" class="btn-refresh-captcha" onclick="generateCaptcha()" title="Ganti soal keamanan">↻</button>
+          </div>
+          <input type="number" id="cust-captcha" class="captcha-input" placeholder="Jawaban" required>
+        </div>
+
+        <button type="submit" class="btn-login-submit btn-cust-theme" id="btn-submit-cust">
+          Masuk & Mulai Belanja →
+        </button>
+
+        <div class="quick-demo-box">
+          <span>Ingin coba cepat tanpa mengetik?</span>
+          <button type="button" class="btn-demo-fill" onclick="fillDemoAccount('CUSTOMER')">Isi Akun Demo Pelanggan</button>
+        </div>
+      </form>
+
+      <form id="form-employee" style="display:none;" onsubmit="handleSecureLogin(event, 'EMPLOYEE')">
+        <div class="employee-privilege-banner">
+          <span>🎖️ <strong>Portal Internal Karyawan & Dosen</strong></span>
+          <small>Otomatis mendapat <strong>Ekstra Diskon 20%</strong> & metode pembayaran <strong>Potong Gaji Bulanan</strong>.</small>
+        </div>
+
+        <div class="input-group-modern">
+          <label for="emp-nip">NIP / NIDN / ID Karyawan</label>
+          <div class="input-with-icon">
+            <span class="field-icon">🪪</span>
+            <input type="text" id="emp-nip" placeholder="Contoh: NIP-19880412 (Min. 5 karakter)" required>
+          </div>
+        </div>
+
+        <div class="input-group-modern">
+          <label for="emp-pass">Kata Sandi / PIN Kepegawaian</label>
+          <div class="input-with-icon">
+            <span class="field-icon">🔐</span>
+            <input type="password" id="emp-pass" placeholder="Masukkan kata sandi internal" required>
+            <button type="button" class="toggle-pass-btn" onclick="togglePassword('emp-pass', this)">👁️</button>
+          </div>
+        </div>
+
+        <div class="input-group-modern">
+          <label for="emp-pin">Kode Keamanan / Token OTP Staf (6 Digit)</label>
+          <div class="input-with-icon">
+            <span class="field-icon">📲</span>
+            <input type="text" id="emp-pin" maxlength="6" placeholder="Masukkan 6 digit PIN (Demo: 123456)" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login-submit btn-emp-theme" id="btn-submit-emp">
+          Verifikasi & Masuk Portal Karyawan →
+        </button>
+
+        <div class="quick-demo-box emp-demo">
+          <span>Simulasi akun internal kampus:</span>
+          <button type="button" class="btn-demo-fill emp" onclick="fillDemoAccount('EMPLOYEE')">Isi Akun Demo Karyawan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>

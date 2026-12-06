@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Keranjang & Checkout - UnpamMall</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23EE4D2D'/><path d='M24 26V38C24 42.4 27.6 46 32 46C36.4 46 40 42.4 40 38V26' stroke='white' stroke-width='6' stroke-linecap='round' fill='none'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="shopee-header" id="main-shopee-header">
+    <div class="main-header">
+      <a href="katalog.html" class="brand-logo" title="Beranda UnpamMall">
+        <svg class="unpam-custom-logo" width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bagGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFE600"/>
+      <stop offset="100%" stop-color="#FF9900"/>
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="16" y1="22" x2="48" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFF1EE"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#bagGrad)"/>
+  <path d="M22 23V18C22 12.4772 26.4772 8 32 8C37.5228 8 42 12.4772 42 18V23" stroke="#B91C1C" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="14" y="21" width="36" height="33" rx="8" fill="url(#shieldGrad)" stroke="#B91C1C" stroke-width="2.5"/>
+  <path d="M25 29V38C25 41.866 28.134 45 32 45C35.866 45 39 41.866 39 38V29" stroke="#EE4D2D" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="49" cy="15" r="4" fill="#FFFFFF"/>
+</svg>
+        <div class="brand-inline-info">
+          <span class="logo-title">UnpamMall</span>
+          <span class="logo-sub" id="header-sub-badge">Keranjang</span>
+        </div>
+      </a>
+
+      
+
+      <div class="top-icon-group">
+        <div class="wallet-header-mini">
+          <strong id="wallet-balance">Rp0</strong>
+          <button class="btn-topup-mini" onclick="openTopUpModal()" title="Isi Saldo UnpamPay">+</button>
+        </div>
+        <a href="riwayat.html" class="top-icon-btn" title="Pesanan Saya" aria-label="Pesanan Saya">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </a>
+        <button type="button" class="top-icon-btn logout-icon" onclick="logoutUser(event)" title="Keluar / Ganti Akun" aria-label="Keluar / Ganti Akun">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- STEPPER PROSES BELANJA (Muncul jika keranjang ada isi) -->
+    <div class="checkout-stepper" id="checkout-stepper" style="display:none;">
+      <div class="step-pill active" id="step-pill-1">
+        <span class="step-num">1</span>
+        <span>Keranjang Belanja</span>
+      </div>
+      <div class="step-line" id="step-line-1"></div>
+      <div class="step-pill" id="step-pill-2">
+        <span class="step-num">2</span>
+        <span>Alamat & Checkout</span>
+      </div>
+      <div class="step-line" id="step-line-2"></div>
+      <div class="step-pill" id="step-pill-3">
+        <span class="step-num">3</span>
+        <span>Konfirmasi Bayar</span>
+      </div>
+    </div>
+
+    <!-- TAHAP 1: TAMPILAN KERANJANG (Jika kosong -> pure empty state tanpa metode pembayaran) -->
+    <div id="cart-stage-view">
+      <div class="shopee-card-box">
+        <div class="box-title-row">
+          <h2>🛒 Keranjang Belanja Saya</h2>
+          <a href="katalog.html" class="link-orange" id="link-add-more-cart" style="display:none;">+ Tambah Produk Lain</a>
+        </div>
+        <div id="cart-items"></div>
+      </div>
+
+      <!-- Bar Lanjut ke Checkout (HANYA MUNCUL JIKA KERANJANG TIDAK KOSONG) -->
+      <div class="shopee-card-box cart-proceed-bar" id="cart-proceed-bar" style="display:none; margin-top:16px;">
+        <div>
+          <div style="font-size:0.84rem; color:#64748b;">Total Estimasi (<span id="cart-total-qty">0</span> produk):</div>
+          <div class="total-orange" id="cart-subtotal-preview">Rp0</div>
+        </div>
+        <button type="button" class="btn-checkout-shopee" onclick="goToCheckoutStage()">
+          Lanjut ke Checkout →
+        </button>
+      </div>
+    </div>
+
+    <!-- TAHAP 2: TAMPILAN CHECKOUT LENGKAP (ALAMAT + GOOGLE MAPS + RINGKASAN + METODE PEMBAYARAN + VA BANK) -->
+    <div id="checkout-stage-view" style="display:none;">
+      <div class="checkout-back-row">
+        <button type="button" class="btn-back-to-cart" onclick="backToCartStage()">← Kembali ke Keranjang</button>
+        <span class="checkout-secure-tag">🔒 Halaman Checkout Aman</span>
+      </div>
+
+      <div class="checkout-layout-grid">
+        <!-- KOLOM KIRI: ALAMAT PENGIRIMAN + GOOGLE MAPS & PRODUK DIPESAN -->
+        <div class="checkout-left-col">
+          <div class="shopee-card-box address-card-modern">
+            <div class="address-stripe-top"></div>
+            <div class="box-title-row" style="margin-bottom:10px;">
+              <h2 style="margin:0; display:flex; align-items:center; gap:8px;">
+                <span>📍 Alamat Pengiriman Pengguna</span>
+              </h2>
+              <button type="button" class="btn-edit-address" onclick="toggleAddressForm()" id="btn-toggle-addr">
+                ✏️ Ubah / Isi Alamat
+              </button>
+            </div>
+
+            <!-- Tampilan Ringkasan Alamat Tersimpan + Preview Google Maps -->
+            <div id="saved-address-display" class="saved-address-box"></div>
+
+            <!-- Form Input / Edit Alamat Pengguna dengan Fitur Google Maps -->
+            <div id="address-edit-form" class="address-form-panel" style="display:none;">
+              <!-- TOOLBAR PIN POINT GOOGLE MAPS -->
+              <div class="gmaps-helper-bar">
+                <div class="gmaps-helper-title">
+                  <span>🗺️ <strong>Pin Point Cepat Google Maps</strong> (Biar tidak repot mengetik manual)</span>
+                </div>
+                <div class="gmaps-quick-btns">
+                  <button type="button" class="btn-gmaps-gps" onclick="detectCurrentLocationGPS()">
+                    📡 Gunakan Lokasi Saya (GPS)
+                  </button>
+                  <button type="button" class="btn-gmaps-preset" onclick="applyCampusPreset('PUSAT')">
+                    🏫 Kampus Pusat UNPAM
+                  </button>
+                  <button type="button" class="btn-gmaps-preset" onclick="applyCampusPreset('VIKTOR')">
+                    🏫 Kampus Viktor Serpong
+                  </button>
+                </div>
+
+                <!-- Pencarian Titik Lokasi Google Maps -->
+                <div class="gmaps-search-row">
+                  <input type="text" id="gmaps-search-query" class="modal-input" placeholder="Cari nama jalan, gedung, atau perumahan di Google Maps..." onkeyup="previewGmapsFromInput()">
+                  <button type="button" class="btn-gmaps-find" onclick="searchOnGoogleMaps()">🔍 Cari Titik</button>
+                </div>
+
+                <!-- Peta Interaktif Google Maps Embed -->
+                <div class="gmaps-embed-wrapper">
+                  <iframe
+                    id="gmaps-preview-iframe"
+                    src="https://maps.google.com/maps?q=Universitas%20Pamulang%20Pusat&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    title="Peta Lokasi Pengiriman Google Maps">
+                  </iframe>
+                  <a id="gmaps-external-link" href="https://www.google.com/maps/search/?api=1&query=Universitas+Pamulang+Pusat" target="_blank" rel="noopener" class="gmaps-open-ext">
+                    ↗ Buka di Aplikasi Google Maps
+                  </a>
+                </div>
+              </div>
+
+              <div class="addr-form-grid" style="margin-top:12px;">
+                <div>
+                  <label class="modal-label">Nama Lengkap Penerima *</label>
+                  <input type="text" id="addr-name" class="modal-input" placeholder="Contoh: Siti Rahmawati">
+                </div>
+                <div>
+                  <label class="modal-label">Nomor HP / WhatsApp *</label>
+                  <input type="tel" id="addr-phone" class="modal-input" placeholder="Contoh: 081234567890">
+                </div>
+              </div>
+
+              <div class="addr-form-grid" style="margin-top:10px;">
+                <div>
+                  <label class="modal-label">Label Lokasi</label>
+                  <select id="addr-label" class="modal-input">
+                    <option value="Kampus Pusat UNPAM">🏫 Kampus Pusat UNPAM (Pamulang)</option>
+                    <option value="Kampus Viktor UNPAM">🏫 Kampus Viktor UNPAM (Serpong)</option>
+                    <option value="Rumah / Kos">🏠 Rumah / Kos Pribadi</option>
+                    <option value="Kantor / Fakultas">🏢 Ruang Kantor / Fakultas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="modal-label">Kecamatan / Kota & Kode Pos *</label>
+                  <input type="text" id="addr-city" class="modal-input" placeholder="Contoh: Pamulang, Tangerang Selatan 15417" oninput="syncMapFromAddressFields()">
+                </div>
+              </div>
+
+              <div style="margin-top:10px;">
+                <label class="modal-label">Alamat Lengkap (Jalan, Gedung, Lantai, Patokan) *</label>
+                <textarea id="addr-detail" class="modal-input" rows="2" placeholder="Contoh: Jl. Surya Kencana No.1, Gedung A Lt. 3 Ruang 305, Pamulang Barat" oninput="syncMapFromAddressFields()"></textarea>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                <button type="button" class="btn-back-step" onclick="cancelEditAddress()">Batal</button>
+                <button type="button" class="btn-save-addr" onclick="saveUserAddress()">Simpan Alamat & Titik Maps ✓</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- RINGKASAN PRODUK YANG DI-CHECKOUT -->
+          <div class="shopee-card-box" style="margin-top:16px;">
+            <h2>📦 Daftar Produk Dipesan</h2>
+            <div id="checkout-products-summary"></div>
+          </div>
+        </div>
+
+        <!-- KOLOM KANAN: METODE PEMBAYARAN (DENGAN PILIHAN BANK VA & KODE BAYAR) & RINCIAN BIAYA -->
+        <div class="checkout-right-col">
+          <div class="shopee-card-box">
+            <h2>💳 Pilih Metode Pembayaran</h2>
+            <div class="payment-grid-vertical">
+              <label class="pay-option-card">
+                <input type="radio" name="payMethod" value="Saldo UnpamPay" checked onchange="togglePaymentNote()">
+                <div class="pay-opt-info">
+                  <strong>💳 Saldo UnpamPay</strong>
+                  <small>Saldo aktif: <span id="checkout-wallet-inline">Rp0</span></small>
+                </div>
+              </label>
+
+              <label class="pay-option-card emp-only-pay" id="label-potong-gaji" style="display:none;">
+                <input type="radio" name="payMethod" value="Potong Gaji Karyawan" id="opt-potong-gaji" onchange="togglePaymentNote()">
+                <div class="pay-opt-info">
+                  <strong>🪪 Potong Gaji Bulanan</strong>
+                  <small>Fasilitas khusus staf & dosen kampus</small>
+                </div>
+              </label>
+
+              <div class="pay-option-va-wrapper">
+                <label class="pay-option-card" id="va-radio-card">
+                  <input type="radio" name="payMethod" value="Transfer Bank / Virtual Account" onchange="togglePaymentNote()">
+                  <div class="pay-opt-info">
+                    <strong>🏦 Transfer Bank / Virtual Account</strong>
+                    <small>Dapatkan nomor Virtual Account & kode pembayaran otomatis</small>
+                  </div>
+                </label>
+
+                <!-- Sub-pilihan Bank VA (Muncul saat Transfer Bank / VA dipilih) -->
+                <div id="va-bank-selector-box" class="va-sub-box" style="display:none;">
+                  <div style="font-size:0.78rem; font-weight:700; color:#1e3a8a; margin-bottom:6px;">Pilih Bank Tujuan Virtual Account:</div>
+                  <div class="va-bank-grid">
+                    <button type="button" class="va-bank-chip active" onclick="selectCheckoutVABank('BCA', this)">BCA VA</button>
+                    <button type="button" class="va-bank-chip" onclick="selectCheckoutVABank('BRI', this)">BRI VA</button>
+                    <button type="button" class="va-bank-chip" onclick="selectCheckoutVABank('Mandiri', this)">Mandiri VA</button>
+                    <button type="button" class="va-bank-chip" onclick="selectCheckoutVABank('BNI', this)">BNI VA</button>
+                  </div>
+                </div>
+              </div>
+
+              <label class="pay-option-card">
+                <input type="radio" name="payMethod" value="QRIS" onchange="togglePaymentNote()">
+                <div class="pay-opt-info">
+                  <strong>📱 QRIS Instan</strong>
+                  <small>Kode QR & Referensi untuk GoPay, OVO, DANA, ShopeePay</small>
+                </div>
+              </label>
+
+              <label class="pay-option-card">
+                <input type="radio" name="payMethod" value="Minimarket (Alfamart / Indomaret)" onchange="togglePaymentNote()">
+                <div class="pay-opt-info">
+                  <strong>🏪 Gerai Minimarket (Alfamart / Indomaret)</strong>
+                  <small>Dapatkan kode pembayaran tunai untuk kasir</small>
+                </div>
+              </label>
+
+              <label class="pay-option-card">
+                <input type="radio" name="payMethod" value="COD (Bayar di Tempat)" onchange="togglePaymentNote()">
+                <div class="pay-opt-info">
+                  <strong>💵 COD (Bayar di Tempat / Kampus)</strong>
+                  <small>Bayar tunai + kode PIN serah terima kurir</small>
+                </div>
+              </label>
+            </div>
+
+            <div id="payment-note" class="payment-note-box">
+              Pembayaran akan langsung memotong saldo UnpamPay aktif Anda.
+            </div>
+
+            <!-- PILIHAN MITRA PENGIRIMAN PIHAK KETIGA (WHITE-LABEL KURIR KAMPUS & OJOL LOKAL) -->
+            <h2 style="margin-top:18px; margin-bottom:10px;">🛵 Mitra Pengiriman & Kurir</h2>
+            <div class="courier-grid-vertical" id="courier-selector-list">
+              <label class="courier-option-card">
+                <input type="radio" name="courierPartner" value="UNPAM_INSTANT" checked onchange="updateCheckoutShipping()">
+                <div class="courier-icon-box instant">⚡</div>
+                <div class="courier-opt-info">
+                  <div class="courier-title-row">
+                    <strong>PamulangRide Instant (Mitra Ojol Lokal)</strong>
+                    <span class="courier-price-tag" id="fee-UNPAM_INSTANT">Rp12.000</span>
+                  </div>
+                  <small>Estimasi tiba: <strong>1 - 3 Jam Hari Ini</strong> (Driver Mitra Lokal)</small>
+                </div>
+              </label>
+
+              <label class="courier-option-card">
+                <input type="radio" name="courierPartner" value="KAMPUS_SAMEDAY" onchange="updateCheckoutShipping()">
+                <div class="courier-icon-box sameday">🛵</div>
+                <div class="courier-opt-info">
+                  <div class="courier-title-row">
+                    <strong>UnpamExpress Same-Day</strong>
+                    <span class="courier-price-tag" id="fee-KAMPUS_SAMEDAY">Rp7.000</span>
+                  </div>
+                  <small>Estimasi tiba: <strong>Hari Ini / Maks. Besok (1 Hari)</strong></small>
+                </div>
+              </label>
+
+              <label class="courier-option-card">
+                <input type="radio" name="courierPartner" value="REGULER_CARGO" onchange="updateCheckoutShipping()">
+                <div class="courier-icon-box regular">📦</div>
+                <div class="courier-opt-info">
+                  <div class="courier-title-row">
+                    <strong>SuryaKencana Logistik Reguler</strong>
+                    <span class="courier-price-tag free" id="fee-REGULER_CARGO">GRATIS (Rp0)</span>
+                  </div>
+                  <small>Estimasi tiba: <strong>2 - 3 Hari Kerja</strong> (Subsidi Kampus)</small>
+                </div>
+              </label>
+            </div>
+
+            <!-- RINCIAN TOTAL CHECKOUT -->
+            <div class="checkout-bill-box">
+              <div class="bill-row">
+                <span>Subtotal Produk</span>
+                <strong id="bill-subtotal">Rp0</strong>
+              </div>
+              <div class="bill-row">
+                <span>Ongkos Kirim (<span id="bill-courier-name">PamulangRide Instant</span>)</span>
+                <strong id="bill-shipping-cost" style="color:#059669;">Rp12.000</strong>
+              </div>
+              <div class="bill-row">
+                <span>Estimasi Tiba</span>
+                <strong id="bill-eta-text" style="color:#1d4ed8; font-size:0.82rem;">Hari Ini (1 - 3 Jam)</strong>
+              </div>
+              <div class="bill-divider"></div>
+              <div class="bill-row total-row">
+                <span>Total Pembayaran</span>
+                <span class="total-orange" id="total-price">Rp0</span>
+              </div>
+            </div>
+
+            <button type="button" class="btn-checkout-shopee btn-full-checkout" onclick="openPaymentConfirmation()">
+              Lanjutkan ke Kode & Konfirmasi Bayar →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAHAP 3: MODAL KONFIRMASI & KODE PEMBAYARAN PESANAN -->
+  <div id="confirm-pay-modal" class="modal-overlay">
+    <div class="modal-card confirm-modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag">KODE & KONFIRMASI PEMBAYARAN</span>
+          <h3>Selesaikan Pembayaran Pesanan</h3>
+        </div>
+        <button class="btn-close-modal" onclick="closeConfirmPayModal()">✕</button>
+      </div>
+      <div class="modal-body" id="confirm-pay-body"></div>
+    </div>
+  </div>
+
+  
+  <!-- MODAL TOP UP UNPAMPAY -->
+  <div id="topup-modal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header" id="topup-modal-header">
+        <div>
+          <span class="modal-tag">UNPAMPAY E-WALLET</span>
+          <h3>Isi Saldo UnpamPay <span id="modal-role-label"></span></h3>
+        </div>
+        <button class="btn-close-modal" onclick="closeTopUpModal()">✕</button>
+      </div>
+
+      <div class="modal-body" id="topup-step-1">
+        <div class="current-saldo-banner">
+          <span>Saldo Saat Ini:</span>
+          <strong id="modal-current-saldo">Rp0</strong>
+        </div>
+
+        <label class="modal-label">1. Pilih Nominal Top Up Cepat:</label>
+        <div class="nominal-grid">
+          <button type="button" class="nom-btn" onclick="selectNominal(50000, this)">Rp50.000</button>
+          <button type="button" class="nom-btn" onclick="selectNominal(100000, this)">Rp100.000</button>
+          <button type="button" class="nom-btn active" onclick="selectNominal(200000, this)">Rp200.000</button>
+          <button type="button" class="nom-btn" onclick="selectNominal(500000, this)">Rp500.000</button>
+        </div>
+
+        <label class="modal-label" for="custom-topup-input">Atau Masukkan Nominal Lain (Rp):</label>
+        <input type="number" id="custom-topup-input" class="modal-input" value="200000" min="10000" step="5000" placeholder="Contoh: 150000" oninput="clearActiveNominal()">
+
+        <label class="modal-label" style="margin-top: 14px;">2. Pilih Metode Pembayaran Top Up:</label>
+        <div class="topup-method-list">
+          <label class="topup-method-item">
+            <input type="radio" name="topupMethod" value="VA" checked>
+            <span class="method-icon">🏦</span>
+            <div>
+              <strong>Transfer Bank / Virtual Account</strong>
+              <small>Dapatkan nomor Virtual Account BCA / BRI / Mandiri</small>
+            </div>
+          </label>
+          <label class="topup-method-item">
+            <input type="radio" name="topupMethod" value="QRIS">
+            <span class="method-icon">📱</span>
+            <div>
+              <strong>QRIS Instan</strong>
+              <small>Tampilkan kode QRIS untuk GoPay, OVO, DANA, ShopeePay</small>
+            </div>
+          </label>
+          <label class="topup-method-item">
+            <input type="radio" name="topupMethod" value="ALFA">
+            <span class="method-icon">🏪</span>
+            <div>
+              <strong>Minimarket (Alfamart / Indomaret)</strong>
+              <small>Dapatkan kode pembayaran untuk kasir minimarket</small>
+            </div>
+          </label>
+        </div>
+
+        <button class="btn-confirm-topup" onclick="generatePaymentInstruction()">Lanjutkan ke Pembayaran →</button>
+      </div>
+
+      <div class="modal-body" id="topup-step-2" style="display:none;">
+        <div id="payment-instruction-box"></div>
+        <div style="display:flex; gap:10px; margin-top:16px;">
+          <button type="button" class="btn-back-step" onclick="backToTopUpStep1()">← Ubah Metode</button>
+          <button type="button" class="btn-confirm-topup" style="flex:1;" onclick="completeTopUpPayment()">Saya Sudah Bayar ✓</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- BOTTOM NAVIGATION BAR MODERN 3D REALISTIS & INTERAKTIF -->
+  <nav class="realistic-bottom-dock" aria-label="Navigasi Utama Bawah">
+    <a href="katalog.html" class="dock-item ">
+      <div class="dock-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9.5L12 3l9 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20V9.5z"/>
+          <path d="M9 21.5V12h6v9.5"/>
+        </svg>
+      </div>
+      <span class="dock-label">Beranda</span>
+      <span class="dock-indicator"></span>
+    </a>
+
+    <a href="katalog.html#promo-flash" onclick="activateFlashFilter(event)" class="dock-item ">
+      <div class="dock-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+        </svg>
+        <span class="dock-hot-dot">HOT</span>
+      </div>
+      <span class="dock-label">Promo</span>
+      <span class="dock-indicator"></span>
+    </a>
+
+    <!-- TOMBOL AKSI TENGAH MELAYANG (UNPAMPAY / ISI SALDO INSTAN) -->
+    <button type="button" class="dock-center-fab" onclick="openTopUpModal()" title="Isi Saldo UnpamPay & QRIS">
+      <div class="fab-core">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="3"/>
+          <line x1="2" y1="10" x2="22" y2="10"/>
+          <circle cx="17" cy="14.5" r="1.5" fill="#FFFFFF"/>
+        </svg>
+      </div>
+      <span class="fab-text">UnpamPay</span>
+    </button>
+
+    <a href="keranjang.html" class="dock-item active">
+      <div class="dock-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="20" r="1.5"/>
+          <circle cx="18" cy="20" r="1.5"/>
+          <path d="M2.5 3.5h2.8l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6.2"/>
+        </svg>
+        <span class="dock-cart-pill" id="bottom-cart-count">0</span>
+      </div>
+      <span class="dock-label">Keranjang</span>
+      <span class="dock-indicator"></span>
+    </a>
+
+    <a href="riwayat.html" class="dock-item ">
+      <div class="dock-icon-wrap">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="8" y1="13" x2="16" y2="13"/>
+          <line x1="8" y1="17" x2="13" y2="17"/>
+        </svg>
+      </div>
+      <span class="dock-label">Pesanan</span>
+      <span class="dock-indicator"></span>
+    </a>
+  </nav>
+
+
+  <script src="js/script.js"></script>
+</body>
+</html>
